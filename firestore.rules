@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Só os dois emails da família, com o email confirmado, podem ler e escrever.
+    function daFamilia() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in ['ruifariamarques@gmail.com', 'anaquintas4@gmail.com'];
+    }
+    match /{document=**} {
+      allow read, write: if daFamilia();
+    }
+  }
+}
